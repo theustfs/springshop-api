@@ -5,7 +5,7 @@ import online.springshop.api.modules.messaging.application.port.MessagingEventRe
 import online.springshop.api.modules.messaging.infrastructure.event.rabbitmq.constants.RabbitExchanges;
 import online.springshop.api.modules.messaging.infrastructure.event.rabbitmq.constants.RabbitQueues;
 import online.springshop.api.modules.messaging.infrastructure.event.rabbitmq.constants.RabbitRoutingKeys;
-import online.springshop.api.modules.messaging.interfaces.event.rabbitmq.dispatcher.AccountOperationEventDispatcher;
+import online.springshop.api.modules.messaging.interfaces.event.dispatcher.AccountOperationEventDispatcher;
 import online.springshop.api.shared.event.account.AccountRegisteredEvent;
 import online.springshop.api.shared.idempotency.IdempotencyKey;
 import online.springshop.api.testsupport.AbstractIntegrationTest;

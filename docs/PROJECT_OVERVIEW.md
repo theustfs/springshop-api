@@ -102,12 +102,21 @@ online.springshop.api
 │   │   │       ├── entity
 │   │   │       ├── mapper
 │   │   │       └── repository
-│   │   └── infrastructure
-│   │       └── template
-│   │           └── thymeleaf
-│   │               ├── HtmlTemplateRendererThymeleafAdapter
-│   │               └── configuration
-│   │                   └── ThymeleafConfiguration
+│   │   ├── infrastructure
+│   │   │   └── template
+│   │   │       └── thymeleaf
+│   │   │           ├── HtmlTemplateRendererThymeleafAdapter
+│   │   │           └── configuration
+│   │   │               └── ThymeleafConfiguration
+│   │   └── interfaces
+│   │       └── event
+│   │           ├── listener
+│   │           │   └── MessagingAccountEventListener
+│   │           ├── dispatcher
+│   │           │   └── AccountOperationEventDispatcher
+│   │           └── handler
+│   │               ├── AccountEventHandler
+│   │               └── typed account event handlers
 │   └── ...
 └── shared
     ├── exception
@@ -209,6 +218,10 @@ When asynchronous domain events are introduced, business state and an outbox rec
 
 RabbitMQ event idempotency is persisted in PostgreSQL through the `MessagingEventRepository` port. A messaging event is identified by its `IdempotencyKey` and stored with one of the `CREATED`, `PROCESSING`, `PROCESSED`, or `FAILED` statuses. The JPA adapter claims a key with an insert that ignores an existing ID, supports pessimistic row locking, and removes old records in bounded batches while skipping locked rows. Redis remains configured for cache and short-lived state; it is not the messaging event idempotency store.
 
+`MessagingAccountEventListener` consumes account events from the messaging account queue. It locks and checks the event's idempotency key before processing: existing events in any status other than `FAILED` are ignored, while new events are claimed in a separate `REQUIRES_NEW` transaction. The listener marks an event `PROCESSING`, dispatches it to the handler registered for its exact event class, and records `PROCESSED` on success. On processing failure it records `FAILED` and throws `MessagingEventProcessingException`; the listener transaction is configured not to roll back that failure record. `AccountOperationEventDispatcher` rejects duplicate handler registrations and fails explicitly when an event type has no handler. The five typed handlers delegate to the matching account confirmation mail use case.
+
+Rabbit message recovery sends retryable failures to the retry queue with a bounded retry-count header and routes exhausted or terminal failures to the dead-letter exchange. Malformed retry-count headers are treated as exhausted to avoid an unbounded retry loop. The listener, dispatcher, handler delegation, and recoverer have unit coverage; a RabbitMQ integration test verifies that an event reaches the listener while stubbing the listener method so its processing body does not run.
+
 ## Application profiles
 
 ### Default
@@ -265,7 +278,7 @@ Use the smallest test scope that proves the behavior:
 3. JPA or Redis slice tests for persistence adapters.
 4. Full integration tests for cross-layer workflows and infrastructure boundaries.
 
-The repository provides reusable test bases under `src/test/java/online/springshop/api/testsupport`. Plain unit tests currently cover shared result contracts; mail content value objects and mail-delivery lifecycle behavior; authentication value objects; account creation, restoration, lifecycle mutations, update restrictions, time invariants, identity semantics, and domain-to-entity mapping; and user-action creation, restoration, sequential challenge completion, activation, expiration, attempt limits, structured errors, identity semantics, and persistence mapping. PostgreSQL-backed JPA tests cover account persistence, lookup, existence checks, pessimistic locking, bounded cleanup, lock retention, and skip-locked cleanup behavior. They also cover user-action creation and update, ordered challenge persistence, lookup and deletion by action or account, pessimistic locking, the one-current-action constraint, and database cascade behavior. Cross-layer authentication and messaging workflow tests will be added with the corresponding application services and interfaces.
+The repository provides reusable test bases under `src/test/java/online/springshop/api/testsupport`. Plain unit tests currently cover shared result contracts; mail content value objects and mail-delivery lifecycle behavior; authentication value objects; account creation, restoration, lifecycle mutations, update restrictions, time invariants, identity semantics, and domain-to-entity mapping; user-action creation, restoration, sequential challenge completion, activation, expiration, attempt limits, structured errors, identity semantics, and persistence mapping; messaging listener idempotency and status transitions; event dispatch and handler delegation; and Rabbit message recovery. PostgreSQL-backed JPA tests cover account persistence, lookup, existence checks, pessimistic locking, bounded cleanup, lock retention, and skip-locked cleanup behavior. They also cover user-action creation and update, ordered challenge persistence, lookup and deletion by action or account, pessimistic locking, the one-current-action constraint, and database cascade behavior. A RabbitMQ integration test verifies queue delivery to the account event listener without executing its processing body. Full authentication workflow tests remain future work.
 
 Run the complete verification suite with:
 
