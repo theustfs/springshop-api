@@ -1,6 +1,7 @@
 app:
   resend:
     api-key: ${RESEND_API_KEY}
+    webhook-secret: ${RESEND_WEBHOOK_SECRET}
 
   rabbitmq:
     queues:

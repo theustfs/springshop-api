@@ -25,7 +25,8 @@ public class SpringSecurityConfiguration
                     "/actuator/**",
                     "/docs/**",
                     "/v3/api-docs/**",
-                    "/swagger-ui/**"
+                    "/swagger-ui/**",
+                    "/webhooks/**"
                 ).permitAll()
                 .anyRequest().denyAll()
             )

@@ -13,6 +13,7 @@ public record AppProperties (
 {
     public record RESEND (
         String API_KEY,
+        String WEBHOOK_SECRET,
         String BASE_URL
     )
     {
