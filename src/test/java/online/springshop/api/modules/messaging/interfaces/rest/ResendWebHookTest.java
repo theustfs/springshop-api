@@ -3,7 +3,6 @@ package online.springshop.api.modules.messaging.interfaces.rest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.svix.Webhook;
 import com.svix.exceptions.WebhookVerificationException;
-import online.springshop.api.modules.auth.infrastructure.security.configuration.SpringSecurityConfiguration;
 import online.springshop.api.modules.messaging.application.model.MailDeliveryStatusUpdateEvent;
 import online.springshop.api.modules.messaging.application.usecase.UpdateMailDeliveryStatusUseCase;
 import online.springshop.api.modules.messaging.domain.mail.MailDeliveryStatus;
@@ -11,6 +10,7 @@ import online.springshop.api.modules.messaging.domain.mail.MailProviderId;
 import online.springshop.api.modules.messaging.interfaces.rest.configuration.WebHookConfiguration;
 import online.springshop.api.modules.messaging.interfaces.rest.mapper.ResendEventMapper;
 import online.springshop.api.modules.messaging.interfaces.rest.request.ResendEvent;
+import online.springshop.api.testsupport.AbstractSecurityTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
@@ -33,10 +33,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(ResendWebHook.class)
 @DisplayName("Resend web hook tests")
 @Import({
-    WebHookConfiguration.class,
-    SpringSecurityConfiguration.class
+    WebHookConfiguration.class
 })
-class ResendWebHookTest
+class ResendWebHookTest extends AbstractSecurityTest
 {
     @Autowired
     private ObjectMapper objectMapper;
