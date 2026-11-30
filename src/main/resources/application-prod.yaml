@@ -1,4 +1,8 @@
 app:
+  security:
+    access-token-duration: 15m
+    secret-key: ${SECURITY_SECRET_KEY}
+
   resend:
     api-key: ${RESEND_API_KEY}
     webhook-secret: ${RESEND_WEBHOOK_SECRET}

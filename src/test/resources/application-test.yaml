@@ -1,4 +1,8 @@
 app:
+  security:
+    access-token-duration: 2s
+    secret-key: "UG28ZhAixxaSBN7WeM/mf83tnIEsDaFhCGgLThpZ9VEsfYRse3Cq+I6s1yY3ajnwVHflnqb7LFPylaIg2+CDmw=="
+
   resend:
     api-key: "FAKE_RESEND_API_KEY"
     webhook-secret: "FAKE_RESEND_WEBHOOK_SECRET"

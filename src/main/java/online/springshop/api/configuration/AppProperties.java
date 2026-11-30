@@ -6,11 +6,21 @@ import java.time.Duration;
 
 @ConfigurationProperties(prefix = "app")
 public record AppProperties (
+    SECURITY SECURITY,
     RESEND RESEND,
     MAIL MAIL,
     RABBITMQ RABBITMQ
 )
 {
+    public record SECURITY (
+        String tokenIssuer,
+        Duration accessTokenDuration,
+        String secretKey
+    )
+    {
+
+    }
+
     public record RESEND (
         String API_KEY,
         String WEBHOOK_SECRET,

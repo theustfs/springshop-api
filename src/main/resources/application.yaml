@@ -1,4 +1,7 @@
 app:
+  security:
+    token-issuer: Springshop
+
   resend:
     base-url: "https://api.resend.com/emails"
 
