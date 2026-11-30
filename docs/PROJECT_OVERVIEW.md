@@ -65,8 +65,19 @@ online.springshop.api
 │   │   │   │  ├─ mapper
 │   │   │   │  └─ repository
 │   │   │   └─ security
-│   │   │      └─ configuration
-│   │   │         └─ SpringSecurityConfiguration
+│   │   │      ├─ configuration
+│   │   │      │  └─ SpringSecurityConfiguration
+│   │   │      ├─ converter
+│   │   │      │  └─ BearerToAccessTokenConverter
+│   │   │      ├─ filter
+│   │   │      │  └─ JwtAuthenticationFilter
+│   │   │      ├─ handler
+│   │   │      │  ├─ AuthenticationEntryPointImpl
+│   │   │      │  └─ AccessDeniedHandlerImpl
+│   │   │      ├─ jwt
+│   │   │      │  └─ JwtAuthenticationToken
+│   │   │      └─ provider
+│   │   │         └─ JwtAuthenticationProvider
 │   │   └── interfaces
 │   ├── messaging
 │   │   ├── application
@@ -195,7 +206,9 @@ Authentication and authorization failures raised by the Spring Security filter c
 
 ## Current security boundary
 
-`SpringSecurityConfiguration` defines the first HTTP security filter chain. It disables CSRF, uses stateless session management, and permits the Swagger UI, OpenAPI document, all Actuator endpoints (`/docs/**`, `/swagger-ui/**`, `/v3/api-docs/**`, and `/actuator/**`), and the Resend webhook endpoint (`/webhooks/resend/**`). Every other request is denied by default. The webhook authenticates provider requests through Svix signature verification in its controller; no general API authentication mechanism has been connected yet.
+`SpringSecurityConfiguration` defines a stateless HTTP security filter chain with CSRF disabled. It permits the Swagger UI, OpenAPI document, Actuator endpoints, and webhook paths; every other request is denied by default. `JwtAuthenticationFilter` uses `BearerToAccessTokenConverter` to read a non-empty Bearer token from the `Authorization` header and delegates verification to `JwtAuthenticationProvider`, which extracts the account UUID, email, and role from a verified access token and stores them in the security context. Requests with no Bearer token continue through the chain, while invalid supplied tokens are rejected. The current authorization rule still denies every non-permitted request, including one with a valid token; protected API routes have not yet been enabled. The Resend webhook separately authenticates provider requests through Svix signature verification in its controller.
+
+Security failures use JSON responses built with the shared `ExceptionDetails` contract. `AuthenticationEntryPointImpl` returns `401 Unauthorized`, including the access-token error message for token failures and a generic authentication-required message otherwise. `AccessDeniedHandlerImpl` returns `403 Forbidden` with a generic permission-denied message. Both include the request URI as `instance` and do not expose exception internals.
 
 `JwtService` provides the access-token operations for the authentication module. It creates signed JWTs containing the configured issuer, an expiration derived from the configured access-token duration, the account UUID as the subject, and the account email and role as claims. Its signing key is decoded from the configured Base64 secret, and tokens are parsed only when their signature is valid and issuer matches the configured issuer. Credential extraction validates the subject UUID, email claim, and role claim and returns them as `UserCredentials`. Expired, malformed, and otherwise invalid tokens are reported through distinct access-token exceptions. `AccessToken` is an immutable wrapper that rejects null or blank token strings. The issuer, duration, and signing secret are supplied through application configuration; production reads the secret from `SECURITY_SECRET_KEY`.
 
@@ -310,8 +323,7 @@ Target deployment behavior is:
 
 1. Add an application context smoke test.
 2. Continue the authentication vertical slice beyond the account and user-action domain and persistence foundations by establishing application workflows and interface boundaries, then add confirmation-code encoder and matcher adapters.
-3. Connect authentication to the deny-by-default security policy and provide JSON security entry-point responses.
-4. Implement authentication and authorization, and add security and token lifecycle tests.
+3. Add authentication and authorization workflows, enable explicitly authorized protected routes, and add security and token lifecycle tests.
 5. Implement the transactional outbox when asynchronous events first become necessary.
 6. Make release deployment pass the immutable release tag or digest to Compose and verify readiness.
 7. Add dependency scanning, container scanning, SBOM generation, and structured production logging.
