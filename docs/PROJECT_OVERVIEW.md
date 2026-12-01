@@ -37,7 +37,7 @@ The repository is currently in its foundation stage. Runtime infrastructure, env
 └── pom.xml                  Maven dependencies and build plugins
 ```
 
-The production source currently contains the application entry point, shared configuration, API-exception abstractions, shared action results, the authentication account and user-action domain foundations, persistence adapters for both aggregates, and the beginning of the authentication module's security configuration. Future business code should continue to be grouped by feature rather than by technical type:
+The production source currently contains the application entry point, shared configuration, API-exception abstractions, shared action results, the authentication account, user-action, and session domain foundations, persistence adapters for account and user-action aggregates, and the beginning of the authentication module's security configuration. Future business code should continue to be grouped by feature rather than by technical type:
 
 ```text
 online.springshop.api
@@ -52,10 +52,15 @@ online.springshop.api
 │   │   │   │   ├── exception
 │   │   │   │   ├── policy
 │   │   │   │   └── valueobject
-│   │   │   └── useraction
-│   │   │       ├── UserAction
-│   │   │       ├── ConfirmationChallenge
-│   │   │       ├── abstraction
+│   │   │   ├── useraction
+│   │   │   │   ├── UserAction
+│   │   │   │   ├── ConfirmationChallenge
+│   │   │   │   ├── abstraction
+│   │   │   │   ├── exception
+│   │   │   │   ├── policy
+│   │   │   │   └── valueobject
+│   │   │   └── session
+│   │   │       ├── Session
 │   │   │       ├── exception
 │   │   │       ├── policy
 │   │   │       └── valueobject
@@ -191,6 +196,10 @@ Flyway migration `V1__CREATE_ACCOUNTS_TABLE.sql` creates the `accounts` table, i
 Flyway migrations `V2__CREATE_USERS_ACTIONS_TABLE.sql` and `V3__CREATE_CONFIRMATION_CHALLENGES_TABLE.sql` persist user actions and their ordered confirmation challenges. A unique account constraint enforces at most one current action per account. Each challenge has a database-generated identifier and a non-negative, action-scoped order, while the unique `(user_action_id, challenge_order)` constraint prevents duplicate positions. Foreign keys cascade account deletion through user actions and confirmation challenges. The JPA model also cascades aggregate persistence and orphan removal.
 
 `Role` currently provides `USER`, `PRODUCT_MANAGER`, and `ADMIN` authorities. `Email` and `Password` validate untrusted values through their `of()` factories. Their `restore()` factories bypass normalization and validation and are reserved for trusted, previously validated data such as persisted values. `EncodedPassword` only wraps a value produced by an external password encoder; it does not encode or hash a password itself. Email and password rules are centralized in policy classes. Validation failures expose a human-readable exception message and a stable error enum so callers can react without parsing message text.
+
+The session domain defines a `Session` aggregate containing an account ID, encoded refresh token, device information, creation time, expiration time, and optional revocation time. New sessions use an injected `Clock` and expire after the fixed 28-day `SessionPolicy.SESSION_DURATION`. Restored sessions preserve their timestamps and require expiration not to precede creation; a revocation time, when present, must be at or after creation and before expiration. `isRevoked()` reports whether a revocation time is recorded, while `isExpired(clock)` reports true at or after the expiration time. Callers can handle those states independently. Calling `revoke()` again replaces the recorded revocation time. Session equality and hash code use the encoded refresh token as the session identity, so lifecycle changes do not change its hash code.
+
+`RefreshToken` wraps a raw token and requires a non-blank value of exactly 32 Java string characters. Its `of()` factory reports invalid untrusted values with `InvalidRefreshTokenException`; `from()` applies the same validation to trusted input and throws standard argument exceptions. `EncodedRefreshToken` rejects null or blank values and compares by wrapped value; encoding itself is outside this value object. `DeviceInfo` stores the agent name, layout engine, and operating system.
 
 ### Shared action results
 
