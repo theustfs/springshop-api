@@ -10,7 +10,7 @@ create table sessions (
     constraint SESSIONS_PK primary key (encoded_refresh_token)
 );
 
-create index ACCOUNT_ID_IDX on sessions(account_id);
+create index IDX_ACCOUNT_ID on sessions(account_id);
 
-create index REVOKED_SESSIONS_IDX on sessions(revoked_at)
+create index IDX_REVOKED_SESSIONS on sessions(revoked_at)
 where revoked_at is not null;
