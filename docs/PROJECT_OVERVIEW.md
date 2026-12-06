@@ -175,6 +175,14 @@ The messaging application port defines `MailDeliveryRepository` for saving and u
 
 The `MessagingEventRepository` port is backed by a Spring Data JPA adapter and a `messaging_events` table managed by Flyway. The adapter supports save and lookup, pessimistic write-lock lookup, and atomic claim using an insert that ignores an existing ID. Cleanup deletes a bounded batch of records created before a threshold and uses PostgreSQL `FOR UPDATE SKIP LOCKED` to skip rows held by other transactions. Repository compliance tests cover save/update, duplicate and concurrent claims, lookup, locking, and bounded threshold cleanup; a separate JPA repository test covers skipping a locked row during cleanup.
 
+### Transactional outbox persistence
+
+The messaging application defines an `OutboxEvent` model and an `OutboxEventRepository` port. Events carry an ID, type and version, occurrence time, JSON payload, publication time, attempt count, and last-error time. The infrastructure adapter maps this model to the `outbox_events` table, whose payload is stored as PostgreSQL `jsonb` and whose indexes support unpublished-event selection and published-event cleanup.
+
+The repository can find and pessimistically lock an event by ID, fetch up to a requested batch of unpublished events, and delete up to a requested batch of published events older than a threshold. Batch selection and cleanup use PostgreSQL `FOR UPDATE SKIP LOCKED`, so work proceeds around rows held by other transactions. These locks last until the surrounding transaction completes. Repository compliance tests cover save/update, lookup and locking, batch filtering, bounded cleanup, and skipping locked rows for both selection and deletion.
+
+The application-managed outbox poller runs on a schedule, selects a bounded batch with `FOR UPDATE SKIP LOCKED`, and delegates publication through an application port. The RabbitMQ adapter uses correlated publisher confirms and mandatory publishing; an event is considered published only after an ACK with no returned unroutable message. The outbox event ID is sent as the message ID and reused as the confirm correlation ID. A process can still stop after RabbitMQ accepts a message but before PostgreSQL records `published_at`, so delivery is at least once and consumers must be idempotent. The account registration use case does not yet persist an outbox event with the account, so atomic business-state and event persistence is not active in a workflow.
+
 ### Authentication domain foundations
 
 The authentication module currently defines an `Account` aggregate for registered authentication identities and value objects for email addresses, raw passwords, and encoded passwords. A new account receives a time-based UUID, the `USER` role, its creation time from an injected `Clock`, and an unverified state. Trusted persisted accounts can be restored with their role, verification state, update time, and optional deletion-scheduling time, subject to timestamp and state invariants. Account identity and hash code are based on the account ID.
@@ -341,7 +349,7 @@ Target deployment behavior is:
 1. Add an application context smoke test.
 2. Continue the authentication vertical slice beyond the account and user-action domain and persistence foundations by establishing application workflows and interface boundaries, then add confirmation-code encoder and matcher adapters.
 3. Add authentication and authorization workflows, enable explicitly authorized protected routes, and add security and token lifecycle tests.
-5. Implement the transactional outbox when asynchronous events first become necessary.
+5. Complete the transactional outbox by writing events with business changes and publishing them with confirms and bounded retries.
 6. Make release deployment pass the immutable release tag or digest to Compose and verify readiness.
 7. Add dependency scanning, container scanning, SBOM generation, and structured production logging.
 8. Document database backup and restore procedures.
