@@ -256,7 +256,7 @@ Client / Load Balancer
 - RabbitMQ carries asynchronous integration events and background work.
 - Flyway owns database schema evolution. Hibernate schema generation is disabled.
 
-When asynchronous domain events are introduced, business state and an outbox record should be written in the same PostgreSQL transaction. Begin with an application-managed outbox publisher. Consumers must be idempotent because delivery is at least once. Introducing CDC tooling such as Debezium should require a documented operational need and an architecture decision.
+The application-managed publisher and poller are implemented with broker confirms and unroutable-message returns. No business workflow currently writes events to the outbox, so business state and event persistence are not yet atomic in an active workflow. When a workflow is connected, it must write both in the same PostgreSQL transaction; consumers must remain idempotent because delivery is at least once. Bounded retries and dead-letter handling for permanently failing outbox records remain future work. Introducing CDC tooling such as Debezium should require a documented operational need and an architecture decision.
 
 RabbitMQ event idempotency is persisted in PostgreSQL through the `MessagingEventRepository` port. A messaging event is identified by its `IdempotencyKey` and stored with one of the `CREATED`, `PROCESSING`, `PROCESSED`, or `FAILED` statuses. The JPA adapter claims a key with an insert that ignores an existing ID, supports pessimistic row locking, and removes old records in bounded batches while skipping locked rows. Redis remains configured for cache and short-lived state; it is not the messaging event idempotency store.
 

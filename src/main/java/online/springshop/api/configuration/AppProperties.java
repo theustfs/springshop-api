@@ -9,7 +9,8 @@ public record AppProperties (
     SECURITY SECURITY,
     RESEND RESEND,
     MAIL MAIL,
-    RABBITMQ RABBITMQ
+    RABBITMQ RABBITMQ,
+    OUTBOX OUTBOX
 )
 {
     public record SECURITY (
@@ -55,5 +56,12 @@ public record AppProperties (
         {
 
         }
+    }
+
+    public record OUTBOX (
+        int pullingBatchSize
+    )
+    {
+
     }
 }

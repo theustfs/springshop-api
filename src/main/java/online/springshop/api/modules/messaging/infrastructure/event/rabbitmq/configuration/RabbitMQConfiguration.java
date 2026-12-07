@@ -39,6 +39,7 @@ public class RabbitMQConfiguration
         RabbitTemplate rabbitTemplate = new RabbitTemplate(connectionFactory);
 
         rabbitTemplate.setMessageConverter(jackson2JsonMessageConverter);
+        rabbitTemplate.setMandatory(true);
 
         return rabbitTemplate;
     }
