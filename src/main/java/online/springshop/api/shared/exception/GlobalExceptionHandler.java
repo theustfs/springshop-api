@@ -3,11 +3,11 @@ package online.springshop.api.shared.exception;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolationException;
+import lombok.extern.slf4j.Slf4j;
+import online.springshop.api.modules.auth.application.exception.EmailAlreadyRegisteredException;
 import online.springshop.api.modules.auth.domain.account.exception.*;
 import online.springshop.api.modules.auth.domain.useraction.exception.InvalidConfirmationCodeException;
 import online.springshop.api.modules.auth.domain.useraction.exception.UserActionConfirmationFailedException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -26,10 +26,24 @@ import java.net.URI;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler
 {
-    private static final Logger LOGGER = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    @ExceptionHandler(EmailAlreadyRegisteredException.class)
+    public ResponseEntity<ExceptionDetails> handleEmailAlreadyRegisteredException (
+        EmailAlreadyRegisteredException exception,
+        HttpServletRequest request
+    )
+    {
+        return ExceptionDetails.builder()
+            .title("Failed to register account")
+            .message(exception.getMessage())
+            .status(HttpServletResponse.SC_CONFLICT)
+            .instance(URI.create(request.getRequestURI()))
+            .build()
+            .toResponseEntity();
+    }
 
     @ExceptionHandler(UserActionConfirmationFailedException.class)
     public ResponseEntity<ExceptionDetails> handleUserActionConfirmationFailedException (
@@ -293,7 +307,7 @@ public class GlobalExceptionHandler
         HttpServletRequest request
     )
     {
-        LOGGER.warn("A data integrity constraint was violated");
+        log.warn("A data integrity constraint was violated");
 
         return ExceptionDetails.builder()
             .title("Conflict")
@@ -310,7 +324,7 @@ public class GlobalExceptionHandler
         HttpServletRequest request
     )
     {
-        LOGGER.error(exception.getMessage(), exception);
+        log.error(exception.getMessage(), exception);
 
         return ExceptionDetails.builder()
             .title("Internal server error")
