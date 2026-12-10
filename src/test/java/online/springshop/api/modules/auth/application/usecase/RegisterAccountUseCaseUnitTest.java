@@ -18,7 +18,6 @@ import online.springshop.api.modules.auth.domain.useraction.policy.ConfirmationC
 import online.springshop.api.modules.auth.domain.useraction.valueobject.ActionType;
 import online.springshop.api.modules.auth.domain.useraction.valueobject.ConfirmationCode;
 import online.springshop.api.modules.auth.domain.useraction.valueobject.EncodedConfirmationCode;
-import online.springshop.api.modules.auth.interfaces.rest.request.RegisterAccountRequest;
 import online.springshop.api.modules.auth.interfaces.rest.response.AccountRegistrationResponse;
 import online.springshop.api.modules.messaging.application.model.OutboxEvent;
 import online.springshop.api.modules.messaging.application.model.OutboxEventType;
@@ -84,22 +83,20 @@ class RegisterAccountUseCaseUnitTest
 
     private static final Instant NOW = Instant.now();
 
-    private static final RegisterAccountRequest REGISTER_ACCOUNT_REQUEST = new RegisterAccountRequest(
-        "test@example.com",
-        "password"
-    );
+    private static final String REQUEST_EMAIL = "test@example.com";
+    private static final String REQUEST_PASSWORD = "password";
 
     @Test
     @DisplayName("Should fail when email is already registered")
     void registerAccountFailsWhenEmailIsAlreadyRegistered ()
     {
-        Email email = Email.restore(REGISTER_ACCOUNT_REQUEST.email());
+        Email email = Email.restore(REQUEST_EMAIL);
 
         when(accountRepository.existsByEmail(email)).thenReturn(true);
 
         assertThrows(
             EmailAlreadyRegisteredException.class,
-            () -> useCase.registerAccount(REGISTER_ACCOUNT_REQUEST)
+            () -> useCase.registerAccount(REQUEST_EMAIL, REQUEST_PASSWORD)
         );
 
         verify(accountRepository, times(1))
@@ -118,8 +115,8 @@ class RegisterAccountUseCaseUnitTest
     {
         when(appClock.instant()).thenReturn(NOW);
 
-        Email email = Email.restore(REGISTER_ACCOUNT_REQUEST.email());
-        Password password = Password.restore(REGISTER_ACCOUNT_REQUEST.password());
+        Email email = Email.restore(REQUEST_EMAIL);
+        Password password = Password.restore(REQUEST_PASSWORD);
         EncodedPassword encodedPassword = EncodedPassword.from("EncodedPassword");
         Account expectedAccount = Account.of(email, encodedPassword, appClock);
 
@@ -146,7 +143,7 @@ class RegisterAccountUseCaseUnitTest
 
         when(objectMapper.valueToTree(any())).thenReturn(payload);
 
-        AccountRegistrationResponse response = useCase.registerAccount(REGISTER_ACCOUNT_REQUEST);
+        AccountRegistrationResponse response = useCase.registerAccount(REQUEST_EMAIL, REQUEST_PASSWORD);
 
         InOrder inOrder = inOrder(
             accountRepository, passwordEncoder, confirmationCodeGenerator, confirmationCodeEncoder,

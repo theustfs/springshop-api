@@ -3,7 +3,6 @@ package online.springshop.api.modules.auth.application.usecase;
 import jakarta.persistence.EntityManager;
 import online.springshop.api.modules.auth.application.port.AccountRepository;
 import online.springshop.api.modules.auth.application.port.UserActionRepository;
-import online.springshop.api.modules.auth.interfaces.rest.request.RegisterAccountRequest;
 import online.springshop.api.modules.messaging.application.port.OutboxEventRepository;
 import online.springshop.api.testsupport.AbstractIntegrationTest;
 import org.junit.jupiter.api.DisplayName;
@@ -34,10 +33,8 @@ class RegisterAccountUseCaseIntegrationTest extends AbstractIntegrationTest
     @Autowired
     private RegisterAccountUseCase useCase;
 
-    private static final RegisterAccountRequest REGISTER_ACCOUNT_REQUEST = new RegisterAccountRequest(
-        "test@example.com",
-        "password"
-    );
+    private static final String REQUEST_EMAIL = "test@example.com";
+    private static final String REQUEST_PASSWORD = "password";
 
     @Test
     @DisplayName("Should be transactional")
@@ -48,7 +45,7 @@ class RegisterAccountUseCaseIntegrationTest extends AbstractIntegrationTest
 
         assertThrows(
             RuntimeException.class,
-            () -> useCase.registerAccount(REGISTER_ACCOUNT_REQUEST)
+            () -> useCase.registerAccount(REQUEST_EMAIL, REQUEST_PASSWORD)
         );
 
         verify(accountRepository)

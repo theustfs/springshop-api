@@ -14,7 +14,6 @@ import online.springshop.api.modules.auth.domain.useraction.UserAction;
 import online.springshop.api.modules.auth.domain.useraction.policy.ConfirmationChallengePolicy;
 import online.springshop.api.modules.auth.domain.useraction.valueobject.ActionType;
 import online.springshop.api.modules.auth.domain.useraction.valueobject.ConfirmationCode;
-import online.springshop.api.modules.auth.interfaces.rest.request.RegisterAccountRequest;
 import online.springshop.api.modules.auth.interfaces.rest.response.AccountRegistrationResponse;
 import online.springshop.api.modules.messaging.application.model.OutboxEvent;
 import online.springshop.api.modules.messaging.application.model.OutboxEventType;
@@ -42,15 +41,18 @@ public class RegisterAccountUseCase
     private final ConfirmationCodeGenerator confirmationCodeGenerator;
 
     @Transactional
-    public AccountRegistrationResponse registerAccount (RegisterAccountRequest request)
+    public AccountRegistrationResponse registerAccount (
+        String requestEmail,
+        String requestPassword
+    )
     {
         // register account
-        Email email = Email.of(request.email());
+        Email email = Email.of(requestEmail);
 
         if (accountRepository.existsByEmail(email))
             throw new EmailAlreadyRegisteredException("Email already registered");
 
-        EncodedPassword encodedPassword = passwordEncoder.encode(Password.of(request.password()));
+        EncodedPassword encodedPassword = passwordEncoder.encode(Password.of(requestPassword));
 
         Account account = Account.of(email, encodedPassword, appClock);
         accountRepository.save(account);
