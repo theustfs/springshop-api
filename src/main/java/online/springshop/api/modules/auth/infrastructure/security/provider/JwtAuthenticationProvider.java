@@ -3,7 +3,7 @@ package online.springshop.api.modules.auth.infrastructure.security.provider;
 import lombok.RequiredArgsConstructor;
 import online.springshop.api.modules.auth.infrastructure.security.jwt.JwtAuthenticationToken;
 import online.springshop.api.modules.auth.infrastructure.security.jwt.JwtService;
-import online.springshop.api.modules.auth.infrastructure.security.model.UserCredentials;
+import online.springshop.api.modules.auth.application.model.UserCredentials;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;

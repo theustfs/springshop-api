@@ -2,7 +2,7 @@ package online.springshop.api.modules.auth.infrastructure.security.converter;
 
 import jakarta.servlet.http.HttpServletRequest;
 import online.springshop.api.modules.auth.infrastructure.security.jwt.JwtAuthenticationToken;
-import online.springshop.api.modules.auth.infrastructure.security.model.AccessToken;
+import online.springshop.api.modules.auth.application.model.AccessToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.AuthenticationConverter;
 import org.springframework.stereotype.Component;

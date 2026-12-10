@@ -1,5 +1,6 @@
 package online.springshop.api.modules.auth.infrastructure.security.model;
 
+import online.springshop.api.modules.auth.application.model.AccessToken;
 import online.springshop.api.modules.auth.infrastructure.security.exception.InvalidAccessTokenException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

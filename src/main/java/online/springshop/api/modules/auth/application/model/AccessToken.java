@@ -1,4 +1,4 @@
-package online.springshop.api.modules.auth.infrastructure.security.model;
+package online.springshop.api.modules.auth.application.model;
 
 import online.springshop.api.modules.auth.infrastructure.security.exception.InvalidAccessTokenException;
 

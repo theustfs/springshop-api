@@ -1,8 +1,8 @@
 package online.springshop.api.modules.auth.infrastructure.security.jwt;
 
 import lombok.Getter;
-import online.springshop.api.modules.auth.infrastructure.security.model.AccessToken;
-import online.springshop.api.modules.auth.infrastructure.security.model.UserCredentials;
+import online.springshop.api.modules.auth.application.model.AccessToken;
+import online.springshop.api.modules.auth.application.model.UserCredentials;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 

@@ -8,11 +8,11 @@ import lombok.RequiredArgsConstructor;
 import online.springshop.api.configuration.AppProperties;
 import online.springshop.api.modules.auth.domain.account.Role;
 import online.springshop.api.modules.auth.domain.account.valueobject.Email;
-import online.springshop.api.modules.auth.infrastructure.security.model.UserCredentials;
+import online.springshop.api.modules.auth.application.model.UserCredentials;
 import online.springshop.api.modules.auth.infrastructure.security.exception.ExpiredAccessTokenException;
 import online.springshop.api.modules.auth.infrastructure.security.exception.InvalidAccessTokenException;
 import online.springshop.api.modules.auth.infrastructure.security.exception.MalformedAccessTokenException;
-import online.springshop.api.modules.auth.infrastructure.security.model.AccessToken;
+import online.springshop.api.modules.auth.application.model.AccessToken;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
