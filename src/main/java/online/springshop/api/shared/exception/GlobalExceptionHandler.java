@@ -7,7 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import online.springshop.api.modules.auth.application.exception.EmailAlreadyRegisteredException;
 import online.springshop.api.modules.auth.domain.account.exception.*;
 import online.springshop.api.modules.auth.domain.useraction.exception.InvalidConfirmationCodeException;
-import online.springshop.api.modules.auth.domain.useraction.exception.UserActionConfirmationFailedException;
+import online.springshop.api.modules.auth.application.exception.UserActionConfirmationFailedException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;

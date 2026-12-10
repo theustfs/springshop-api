@@ -1,6 +1,7 @@
-package online.springshop.api.modules.auth.domain.useraction.exception;
+package online.springshop.api.modules.auth.application.exception;
 
 import lombok.Getter;
+import online.springshop.api.modules.auth.domain.useraction.exception.UserActionConfirmationError;
 
 /**
  * Raised when a user-action confirmation workflow cannot complete its current
