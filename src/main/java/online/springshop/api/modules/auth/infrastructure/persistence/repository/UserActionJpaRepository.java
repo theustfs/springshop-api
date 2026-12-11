@@ -15,6 +15,12 @@ import java.util.UUID;
 @Repository
 public interface UserActionJpaRepository extends JpaRepository<UserActionEntity, UUID>
 {
+    /** Loads the complete aggregate for conversion to the domain model. */
+    @EntityGraph(attributePaths = "challenges")
+    Optional<UserActionEntity> findById (UUID id);
+
+    /** Loads the complete aggregate for conversion to the domain model. */
+    @EntityGraph(attributePaths = "challenges")
     Optional<UserActionEntity> findByAccountId (UUID accountId);
 
     /**
